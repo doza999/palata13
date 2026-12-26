@@ -1,0 +1,10 @@
+.tools/
+.build/
+.zig-cache/
+zig-cache/
+dist/
+*.o
+*.obj
+*.res
+*.tmp
+.DS_Store
