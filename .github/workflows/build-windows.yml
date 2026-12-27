@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   PYTHONUTF8: "1"
@@ -109,3 +109,16 @@ jobs:
           path: dist/DozaAi.exe
           compression-level: 6
           retention-days: 30
+
+      - name: Опубликовать постоянный GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view dozaai-v1.0.0 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create dozaai-v1.0.0 --target ${{ github.sha }} --latest --title "DozaAi 1.0.0 — Windows" --notes "Бесплатная русская ИИ-видеомастерская. Автор: doza · Telegram: @TheAmnesty. Сборка и проверка: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          gh release upload dozaai-v1.0.0 ./dist/DozaAi.exe --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

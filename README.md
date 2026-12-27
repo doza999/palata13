@@ -30,6 +30,10 @@ Veo, Kling, Runway и подобные сервисы не добавлены к
 
 ## Готовый Windows EXE
 
+**[Скачать DozaAi.exe](https://github.com/doza999/palata13/releases/download/dozaai-v1.0.0/DozaAi.exe)**
+
+[Страница релиза](https://github.com/doza999/palata13/releases/tag/dozaai-v1.0.0)
+
 Репозиторий содержит workflow **DozaAi — Windows EXE**. Он на `windows-latest`:
 
 1. устанавливает зависимости;
