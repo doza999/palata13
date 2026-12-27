@@ -1,6 +1,7 @@
 """Точка входа DozaAi: GUI и консольный смоук-тест ``--smoke``."""
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -8,7 +9,21 @@ from pathlib import Path
 from . import __version__
 
 
+def _configure_streams() -> None:
+    """UTF-8 для русских логов; в windowed EXE stdout/stderr может быть None."""
+    for name in ("stdout", "stderr"):
+        stream = getattr(sys, name, None)
+        if stream is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+        elif hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None) -> int:
+    _configure_streams()
     argv = list(sys.argv[1:] if argv is None else argv)
     # Смоук-тест специально не импортирует Qt: он проверяет реальный рендер
     # даже на серверах без графических системных библиотек.

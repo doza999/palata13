@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
 PYTHON="${PYTHON:-python3}"
 if [[ ! -x .venv-build/bin/python ]]; then
   "$PYTHON" -m venv .venv-build

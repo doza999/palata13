@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 concurrency:
   group: dozaai-windows-${{ github.ref }}
   cancel-in-progress: true
@@ -33,7 +37,25 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Создать фирменные ассеты
-        run: python tools/make_assets.py
+        shell: pwsh
+        run: |
+          python tools/make_assets.py *> diagnostics-assets.txt
+          $code = $LASTEXITCODE
+          Get-Content diagnostics-assets.txt
+          if ($code -ne 0) {
+            $message = ((Get-Content diagnostics-assets.txt | Select-Object -Last 12) -join ' | ') -replace '[\r\n]+', ' '
+            Write-Output "::error::Assets: $message"
+          }
+          exit $code
+
+      - name: Сохранить диагностику ассетов
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DozaAi-Assets-diagnostics
+          path: diagnostics-assets.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Статическая проверка
         run: python -m ruff check dozaai main.py tools tests --select F,E9
