@@ -1,0 +1,89 @@
+name: DozaAi — Windows EXE
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dozaai-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 x64
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x64
+          cache: pip
+
+      - name: Установить зависимости
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Создать фирменные ассеты
+        run: python tools/make_assets.py
+
+      - name: Статическая проверка
+        run: python -m ruff check dozaai main.py tools tests --select F,E9
+
+      - name: Регрессионные тесты
+        run: python -m pytest -q
+
+      - name: Проверка настоящего MP4
+        run: python main.py --smoke
+
+      - name: Проверка всех страниц интерфейса
+        env:
+          QT_QPA_PLATFORM: offscreen
+          DOZA_UI_SMOKE_DIR: ${{ github.workspace }}/ui-smoke
+        run: python main.py --ui-smoke
+
+      - name: Сохранить снимки интерфейса
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DozaAi-UI-checks
+          path: ui-smoke/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Собрать один DozaAi.exe
+        run: python -m PyInstaller --noconfirm --clean build/DozaAi.spec
+
+      - name: Проверить MP4 из собранного EXE
+        run: ./dist/DozaAi.exe --smoke
+
+      - name: Проверить интерфейс из собранного EXE
+        env:
+          QT_QPA_PLATFORM: offscreen
+          DOZA_UI_SMOKE_DIR: ${{ github.workspace }}/frozen-ui-smoke
+        run: ./dist/DozaAi.exe --ui-smoke
+
+      - name: Сохранить снимки интерфейса из EXE
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DozaAi-Frozen-UI-checks
+          path: frozen-ui-smoke/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Опубликовать Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: DozaAi-Windows-exe
+          path: dist/DozaAi.exe
+          compression-level: 6
+          retention-days: 30

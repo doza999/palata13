@@ -1,0 +1,25 @@
+# Python
+.venv/
+.venv-build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# PyInstaller и локальные сборки
+dist/
+build/pyinstaller/
+build/*.log
+
+# Результат работы программы и CI-снимки
+*.mp4
+*.wav
+!assets/sounds/*.wav
+ui-smoke/
+frozen-ui-smoke/
+
+# Редакторы и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
